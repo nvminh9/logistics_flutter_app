@@ -540,6 +540,17 @@ class _ProfilePageState extends State<ProfilePage>
                         color: color,
                       ),
                     ),
+                    if (trackingController.activeOrderId != null) ...[
+                      const SizedBox(height: 4),
+                      Text(
+                        'Mã đơn hàng: ${trackingController.activeOrderId}',
+                        style: const TextStyle(
+                          fontSize: 12,
+                          color: AppColors.secondaryText,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ],
                     if (trackingController.lastSentAt != null) ...[
                       const SizedBox(height: 4),
                       Text(

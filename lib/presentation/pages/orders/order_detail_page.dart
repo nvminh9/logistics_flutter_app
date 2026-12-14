@@ -283,6 +283,43 @@ class _OrderDetailPageState extends State<OrderDetailPage>
     }
   }
 
+  Future<void> _beginCurrentOrder(OrderDetailModel order) async {
+    final trackingController = context.read<DriverLocationTrackingController>();
+    final success = await trackingController.beginCurrentOrder(
+      orderId: order.orderID.toString(),
+    );
+
+    if (!mounted) return;
+
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Row(
+          children: [
+            Icon(
+              success ? Icons.check_circle : Icons.error_outline,
+              color: Colors.white,
+            ),
+            const SizedBox(width: 8),
+            Expanded(
+              child: Text(
+                success
+                    ? 'Đã bắt đầu giao đơn ${order.orderID}'
+                    : trackingController.lastError ??
+                          'Không thể bắt đầu giao đơn',
+              ),
+            ),
+          ],
+        ),
+        backgroundColor: success
+            ? AppColors.statusDelivered
+            : AppColors.statusError,
+        behavior: SnackBarBehavior.floating,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+        duration: Duration(seconds: success ? 3 : 4),
+      ),
+    );
+  }
+
   void _startDriverSeenTimer() {
     final authController = context.read<AuthController>();
 
@@ -1305,8 +1342,18 @@ class _OrderDetailPageState extends State<OrderDetailPage>
     );
   }
 
-  Widget _buildActionButtons(dynamic order) {
+  Widget _buildActionButtons(OrderDetailModel order) {
     final controller = context.watch<OrderDetailController>();
+    final authController = context.watch<AuthController>();
+    final trackingController = context
+        .watch<DriverLocationTrackingController>();
+    final orderId = order.orderID.toString();
+    final canBeginCurrentOrder =
+        authController.isDriver &&
+        (order.orderStatus == OrderStatus.inProgress ||
+            order.orderStatus == OrderStatus.pickedUp ||
+            order.orderStatus == OrderStatus.inTransit);
+    final isCurrentOrder = trackingController.activeOrderId == orderId;
     // Xác định next status dựa trên current status
     OrderStatus? nextStatus;
     String buttonText = '';
@@ -1383,6 +1430,21 @@ class _OrderDetailPageState extends State<OrderDetailPage>
       children: [
         _buildDispatchOrderPdfButton(controller),
         const SizedBox(height: 12),
+        if (canBeginCurrentOrder) ...[
+          CustomButton(
+            text: isCurrentOrder ? 'Đang giao đơn này' : 'Bắt đầu giao đơn',
+            onPressed:
+                trackingController.isSettingCurrentOrder || isCurrentOrder
+                ? null
+                : () => _beginCurrentOrder(order),
+            isFullWidth: true,
+            isLoading: trackingController.isSettingCurrentOrder,
+            icon: Icons.my_location_rounded,
+            backgroundColor: AppColors.oceanTeal,
+            height: 56,
+          ),
+          const SizedBox(height: 12),
+        ],
         CustomButton(
           text: buttonText,
           onPressed: () => _updateOrderStatus(nextStatus!),

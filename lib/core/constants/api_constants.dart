@@ -23,6 +23,8 @@ class ApiConstants {
       '$apiVersion/DriverRole/updateStatusOrderForDriver';
   static const String driverSeenAt = '$apiVersion/DriverRole/DriverSeenAt';
   static const String trackingLocation = '$apiVersion/Tracking/location';
+  static const String trackingCurrentOrder =
+      '$apiVersion/Tracking/currentOrder';
 
   // ==========================================
   // OPERATOR ROLE ENDPOINTS
@@ -141,6 +143,11 @@ class ApiConstants {
   /// Build full URL cho Driver order detail
   static String getDriverOrderDetailUrl(String orderId) {
     return '$driverOrderDetail?orderID=$orderId';
+  }
+
+  /// Build URL cho tracking current order
+  static String getTrackingCurrentOrderUrl(String orderId) {
+    return '$trackingCurrentOrder?OrderId=$orderId';
   }
 
   /// Build URL cho Operator confirm order

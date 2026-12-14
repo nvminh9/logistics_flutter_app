@@ -14,6 +14,7 @@ class DriverLocationTrackingController extends ChangeNotifier {
   Timer? _trackingTimer;
   bool _isTracking = false;
   bool _isSending = false;
+  bool _isSettingCurrentOrder = false;
   bool _permissionDenied = false;
   bool _locationServiceDisabled = false;
   String? _activeOrderId;
@@ -24,6 +25,7 @@ class DriverLocationTrackingController extends ChangeNotifier {
 
   bool get isTracking => _isTracking;
   bool get isSending => _isSending;
+  bool get isSettingCurrentOrder => _isSettingCurrentOrder;
   bool get permissionDenied => _permissionDenied;
   bool get locationServiceDisabled => _locationServiceDisabled;
   String? get activeOrderId => _activeOrderId;
@@ -84,6 +86,27 @@ class DriverLocationTrackingController extends ChangeNotifier {
     _trackingTimer = Timer.periodic(_trackingInterval, (_) {
       sendCurrentLocation();
     });
+  }
+
+  Future<bool> beginCurrentOrder({required String orderId}) async {
+    if (_isSettingCurrentOrder) return false;
+
+    try {
+      _isSettingCurrentOrder = true;
+      _lastError = null;
+      notifyListeners();
+
+      await _trackingRepository.setCurrentOrder(orderId: orderId);
+      await startTracking(orderId: orderId);
+      return true;
+    } catch (e) {
+      _lastError = e.toString();
+      print('Set current driver order failed: $e');
+      return false;
+    } finally {
+      _isSettingCurrentOrder = false;
+      notifyListeners();
+    }
   }
 
   void stopTracking() {

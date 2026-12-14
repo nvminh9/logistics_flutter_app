@@ -21,4 +21,11 @@ class TrackingRepository {
       requiresAuth: true,
     );
   }
+
+  Future<void> setCurrentOrder({required String orderId}) async {
+    await _apiClient.post(
+      ApiConstants.getTrackingCurrentOrderUrl(orderId),
+      requiresAuth: true,
+    );
+  }
 }
